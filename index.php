@@ -153,12 +153,15 @@ if(!$u):?><div class=grid><form method=post class=box><h2>Connexion</h2><input t
  $apps=all("SELECT * FROM apps WHERE ".($u['role']=='client'?"user_id=?":($adm?"sys=?":"agent_id=?"))." ORDER BY id DESC",[$u['role']=='client'?$u['id']:($adm?$sy:$u['id'])]);
  if($adm):$pp=one("SELECT COUNT(*) c FROM pays p JOIN apps a ON a.id=p.app_id WHERE p.status='pending' AND a.sys=?",[$sy])['c'];echo "<div class=box><b>".count($apps)." dossiers</b> · <b>$pp paiements à vérifier</b></div>";?>
  <?php echo '<details><summary><b>Liste des candidats</b> ('.count($apps).')</summary><table><tr><th>#<th>Candidat<th>Email<th>Parcours<th>Étape actuelle<th></tr>';
- foreach($apps as $a){$cl2=one("SELECT name,email FROM users WHERE id=?",[$a['user_id']]);echo '<tr><td>#'.$a['id'].'<td><b>'.h($cl2['name']).'</b><td>'.h($cl2['email']).'<td><ul class=steps>';
-  foreach($ST[$a['sys']] as $n=>$t)echo '<li class="'.($n<$a['step']?'ok':($n==$a['step']?'cur':'')).'" title="'.h($t).'">'.$n.'</li>';
+ foreach($apps as $a){$cl2=one("SELECT name,email FROM users WHERE id=?",[$a['user_id']]);
+  $ld=[];foreach(all("SELECT what,`at` FROM logs WHERE app_id=? AND what LIKE 'Étape validée : %' ORDER BY id",[$a['id']]) as $l){$k=$l['what'];$ld[trim(substr($k,strpos($k,':')+1))]=$l['at'];}
+  echo '<tr><td>#'.$a['id'].'<td><b>'.h($cl2['name']).'</b><td>'.h($cl2['email']).'<td><ul class=steps>';
+  foreach($ST[$a['sys']] as $n=>$t)echo '<li class="'.($n<$a['step']?'ok':($n==$a['step']?'cur':'')).'" title="'.h($t.(isset($ld[$t])?' — le '.$ld[$t]:'')).'">'.$n.'</li>';
   echo '</ul><td><b>'.$a['step'].'/'.count($ST[$a['sys']]).'</b> '.h($ST[$a['sys']][$a['step']]??'').'<td><button type=button class=voirbtn data-c="c'.$a['id'].'">Voir ▾</button></tr>';
-  echo '<tr class="candrow" id="c'.$a['id'].'" style="display:none"><td colspan=6><table class=ptab><tr><th>N°<th>Étape<th>Statut</tr>';
+  echo '<tr class="candrow" id="c'.$a['id'].'" style="display:none"><td colspan=6><table class=ptab><tr><th>N°<th>Étape<th>Statut<th>Date</tr>';
   foreach($ST[$a['sys']] as $n=>$t){$st=$n<$a['step']?'Terminée':($n==$a['step']?'En cours':'À venir');
-   echo '<tr><td>'.$n.'<td>'.h($t).'<td><span class="b '.($n<$a['step']?'ok':($n==$a['step']?'pending':'')).'">'.$st.'</span></tr>';}
+   $d=$ld[$t]??($n==1?$a['created']:'—');
+   echo '<tr><td>'.$n.'<td>'.h($t).'<td><span class="b '.($n<$a['step']?'ok':($n==$a['step']?'pending':'')).'">'.$st.'</span><td>'.h($d).'</tr>';}
   echo '</table><h4>Dossier du candidat</h4>';
   card($a);
   echo '</td></tr>';}
