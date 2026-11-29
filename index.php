@@ -132,7 +132,7 @@ small{color:#48627a}
 textarea{width:100%}
 ::selection{background:rgba(242,141,53,.4)}
 .filebtn svg{width:16px;height:16px;flex:none}
-.voirbtn{padding:6px 12px;font-size:13px}
+.voirbtn{padding:6px 14px;font-size:13px;color:#fff;background:linear-gradient(145deg,#0a4a6e,#00283c);box-shadow:3px 3px 7px var(--sh-d),-3px -3px 7px var(--sh-l)}
 .candrow>td{background:rgba(255,255,255,.55);border-radius:12px}
 
 
