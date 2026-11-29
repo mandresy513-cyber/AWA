@@ -148,6 +148,11 @@ if(!$u):?><div class=grid><form method=post class=box><h2>Connexion</h2><input t
  $unis=all("SELECT * FROM unis");$jobs=all("SELECT * FROM jobs");
  $apps=all("SELECT * FROM apps WHERE ".($u['role']=='client'?"user_id=?":($adm?"sys=?":"agent_id=?"))." ORDER BY id DESC",[$u['role']=='client'?$u['id']:($adm?$sy:$u['id'])]);
  if($adm):$pp=one("SELECT COUNT(*) c FROM pays p JOIN apps a ON a.id=p.app_id WHERE p.status='pending' AND a.sys=?",[$sy])['c'];echo "<div class=box><b>".count($apps)." dossiers</b> · <b>$pp paiements à vérifier</b></div>";?>
+ <?php echo '<details><summary><b>Liste des candidats</b> ('.count($apps).')</summary><table><tr><th>#<th>Candidat<th>Email<th>Parcours<th>Étape actuelle</tr>';
+ foreach($apps as $a){$cl2=one("SELECT name,email FROM users WHERE id=?",[$a['user_id']]);echo '<tr><td>#'.$a['id'].'<td><b>'.h($cl2['name']).'</b><td>'.h($cl2['email']).'<td><ul class=steps>';
+  foreach($ST[$a['sys']] as $n=>$t)echo '<li class="'.($n<$a['step']?'ok':($n==$a['step']?'cur':'')).'" title="'.h($t).'">'.$n.'</li>';
+  echo '</ul><td><b>'.$a['step'].'/'.count($ST[$a['sys']]).'</b> '.h($ST[$a['sys']][$a['step']]??'').'</tr>';}
+ echo '</table><small>Survolez le numéro d\'une étape pour voir son nom. Bleu = terminée, orange = en cours.</small></details>';?>
  <details><summary><b>Ajouter un agent</b></summary><form method=post><input type=hidden name=a value=agent><input name=name placeholder=Nom required><input name=email type=email placeholder=Email required><input name=pass placeholder="Mot de passe" required><select name=status><option value=active>Actif directement<option value=pending>En attente d’acceptation</select><button>Créer</button></form></details>
  <?php $pag=all("SELECT * FROM users WHERE role='agent' AND sys=? AND status='pending' ORDER BY id",[$sy]);$ags=all("SELECT * FROM users WHERE role='agent' AND sys=? ORDER BY id",[$sy]);
  if($pag){echo '<div class=box><b>Agents en attente d’acceptation</b><table><tr><th>Matricule<th>Nom<th>Email<th></tr>';foreach($pag as $g)echo '<tr><td><b>'.h($g['matricule']).'</b><td>'.h($g['name']).'<td>'.h($g['email']).'<td>'.fm(['a'=>'agentok','id'=>$g['id']],'Accepter','g').' '.fm(['a'=>'agentko','id'=>$g['id']],'Refuser','r').'</tr>';echo '</table></div>';}
