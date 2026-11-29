@@ -132,6 +132,16 @@ small{color:#48627a}
 textarea{width:100%}
 ::selection{background:rgba(242,141,53,.4)}
 .filebtn svg{width:16px;height:16px;flex:none}
+.cand{box-shadow:5px 5px 12px var(--sh-d),-5px -5px 12px var(--sh-l);border-radius:14px;padding:4px 14px;margin:10px 0}
+.candhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+.candhead::-webkit-details-marker{display:none}
+.cnum{font-weight:700;color:#0a4a6e}
+.cname{font-weight:700}
+.cmail{color:#48627a}
+.cstep{font-weight:700;color:#0a4a6e;background:#dbe7f0;padding:2px 10px;border-radius:99px;font-size:13px}
+.voir{margin-left:auto;font-weight:700;color:#fff;background:linear-gradient(145deg,#0a4a6e,#00283c);padding:6px 12px;border-radius:10px;box-shadow:3px 3px 7px var(--sh-d)}
+.cand[open] .voir{background:var(--bg);color:#0a4a6e;box-shadow:inset 3px 3px 7px var(--sh-d),inset -3px -3px 7px var(--sh-l)}
+
 
 input[type=file].filehide{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 .filebtn{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--g);border:none;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:5px 5px 12px var(--sh-d),-5px -5px 12px var(--sh-l);user-select:none;max-width:100%}
@@ -148,11 +158,16 @@ if(!$u):?><div class=grid><form method=post class=box><h2>Connexion</h2><input t
  $unis=all("SELECT * FROM unis");$jobs=all("SELECT * FROM jobs");
  $apps=all("SELECT * FROM apps WHERE ".($u['role']=='client'?"user_id=?":($adm?"sys=?":"agent_id=?"))." ORDER BY id DESC",[$u['role']=='client'?$u['id']:($adm?$sy:$u['id'])]);
  if($adm):$pp=one("SELECT COUNT(*) c FROM pays p JOIN apps a ON a.id=p.app_id WHERE p.status='pending' AND a.sys=?",[$sy])['c'];echo "<div class=box><b>".count($apps)." dossiers</b> · <b>$pp paiements à vérifier</b></div>";?>
- <?php echo '<details><summary><b>Liste des candidats</b> ('.count($apps).')</summary><table><tr><th>#<th>Candidat<th>Email<th>Parcours<th>Étape actuelle</tr>';
- foreach($apps as $a){$cl2=one("SELECT name,email FROM users WHERE id=?",[$a['user_id']]);echo '<tr><td>#'.$a['id'].'<td><b>'.h($cl2['name']).'</b><td>'.h($cl2['email']).'<td><ul class=steps>';
-  foreach($ST[$a['sys']] as $n=>$t)echo '<li class="'.($n<$a['step']?'ok':($n==$a['step']?'cur':'')).'" title="'.h($t).'">'.$n.'</li>';
-  echo '</ul><td><b>'.$a['step'].'/'.count($ST[$a['sys']]).'</b> '.h($ST[$a['sys']][$a['step']]??'').'</tr>';}
- echo '</table><small>Survolez le numéro d\'une étape pour voir son nom. Bleu = terminée, orange = en cours.</small></details>';?>
+ <?php echo '<details><summary><b>Liste des candidats</b> ('.count($apps).')</summary>';
+ foreach($apps as $a){$cl2=one("SELECT name,email FROM users WHERE id=?",[$a['user_id']]);
+  echo '<details class="cand"><summary class="candhead"><span class="cnum">#'.$a['id'].'</span><span class="cname">'.h($cl2['name']).'</span><span class="cmail">'.h($cl2['email']).'</span><span class="cstep">'.$a['step'].'/'.count($ST[$a['sys']]).' '.h($ST[$a['sys']][$a['step']]??'').'</span><span class="voir">Voir le parcours ▾</span></summary>';
+  echo '<table class="ptab"><tr><th>N°<th>Étape<th>Statut</tr>';
+  foreach($ST[$a['sys']] as $n=>$t){$st=$n<$a['step']?'Terminée':($n==$a['step']?'En cours':'À venir');
+   echo '<tr><td>'.$n.'<td>'.h($t).'<td><span class="b '.($n<$a['step']?'ok':($n==$a['step']?'pending':'')).'">'.$st.'</span></tr>';}
+  echo '</table><h4>Dossier du candidat</h4>';
+  card($a);
+  echo '</details>';}
+ echo '</details>';?>
  <details><summary><b>Ajouter un agent</b></summary><form method=post><input type=hidden name=a value=agent><input name=name placeholder=Nom required><input name=email type=email placeholder=Email required><input name=pass placeholder="Mot de passe" required><select name=status><option value=active>Actif directement<option value=pending>En attente d’acceptation</select><button>Créer</button></form></details>
  <?php $pag=all("SELECT * FROM users WHERE role='agent' AND sys=? AND status='pending' ORDER BY id",[$sy]);$ags=all("SELECT * FROM users WHERE role='agent' AND sys=? ORDER BY id",[$sy]);
  if($pag){echo '<div class=box><b>Agents en attente d’acceptation</b><table><tr><th>Matricule<th>Nom<th>Email<th></tr>';foreach($pag as $g)echo '<tr><td><b>'.h($g['matricule']).'</b><td>'.h($g['name']).'<td>'.h($g['email']).'<td>'.fm(['a'=>'agentok','id'=>$g['id']],'Accepter','g').' '.fm(['a'=>'agentko','id'=>$g['id']],'Refuser','r').'</tr>';echo '</table></div>';}
@@ -165,7 +180,7 @@ if(!$u):?><div class=grid><form method=post class=box><h2>Connexion</h2><input t
  <script id=unis type="application/json"><?=json_encode(array_map(fn($x)=>['id'=>$x['id'],'country'=>$x['country'],'name'=>$x['name'],'fields'=>$x['fields']],$unis),JSON_HEX_TAG)?></script>
  <?php else:?><select name=job><?php foreach($jobs as $j)echo '<option value='.$j['id'].'>'.h($j['code'].' · '.$j['title'].' · '.$j['company'].' · '.$j['salary']).'</option>';?></select><?php endif?>
  <textarea readonly rows=5><?=h(@file_get_contents(__DIR__.'/contrat.txt'))?></textarea><label><input type=checkbox name=ok value=1> J’ai lu et j’accepte le contrat de prestation</label><br><button>Créer le dossier</button></form></details>
- <h2>Dossiers</h2><?php foreach($apps as $a)card($a);if(!$apps)echo '<p>Aucun dossier.</p>';}endif?>
+ <?php if(!$adm){echo '<h2>Dossiers</h2>';foreach($apps as $a)card($a);if(!$apps)echo '<p>Aucun dossier.</p>';}}endif?>
 </main><script>
 const U=JSON.parse(document.getElementById('unis')?.textContent||'[]'),$=s=>document.querySelector(s),dest=$('#dest'),uni=$('#uni'),fld=$('#fld');
 function ff(){const x=U.find(y=>y.id==uni.value);fld.innerHTML=(x?x.fields.split(','):[]).map(f=>`<option>${f.trim()}</option>`).join('')}
