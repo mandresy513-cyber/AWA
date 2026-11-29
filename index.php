@@ -131,6 +131,7 @@ th{color:#0a4a6e}
 small{color:#48627a}
 textarea{width:100%}
 ::selection{background:rgba(242,141,53,.4)}
+.filebtn svg{width:16px;height:16px;flex:none}
 
 input[type=file].filehide{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 .filebtn{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--g);border:none;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:5px 5px 12px var(--sh-d),-5px -5px 12px var(--sh-l);user-select:none;max-width:100%}
@@ -167,11 +168,15 @@ function fu(){uni.innerHTML=U.filter(x=>x.country==dest.value).map(x=>`<option v
 if(dest){dest.onchange=fu;uni.onchange=ff;fu()}
 
 const FT={pdf:'PDF',doc:'Word',docx:'Word',xls:'Excel',xlsx:'Excel',jpg:'Image',jpeg:'Image',png:'Image'};
+const IC={clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>'};
+const esc=x=>x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('input[type=file]').forEach(function(inp){
  inp.classList.add('filehide');
- const b=document.createElement('label');b.className='filebtn';b.textContent='\uD83D\uDCCE Choisir un fichier';
+ const b=document.createElement('label');b.className='filebtn';b.innerHTML=IC.clip+'<span>Choisir un fichier</span>';
  inp.parentNode.insertBefore(b,inp);
  b.addEventListener('click',function(){inp.click();});
- inp.addEventListener('change',function(){const f=inp.files[0];if(!f)return;const e=(f.name.split('.').pop()||'').toLowerCase();const t=FT[e]||e.toUpperCase();const ic=t==='PDF'?'\uD83D\uDCC4':(t.indexOf('Image')===0?'\uD83D\uDDBC\uFE0F':'\uD83D\uDCD8');b.textContent=ic+' '+t+' \u2014 '+f.name;b.classList.add('has');});
+ inp.addEventListener('change',function(){const f=inp.files[0];if(!f)return;const e=(f.name.split('.').pop()||'').toLowerCase();const t=FT[e]||e.toUpperCase();const ic=(t==='Image')?IC.img:IC.file;b.innerHTML=ic+'<span>'+esc(t+' \u2014 '+f.name)+'</span>';b.classList.add('has');});
 });
 </script></body></html>
