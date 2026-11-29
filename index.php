@@ -79,16 +79,16 @@ function card($a){global $ST,$DL,$K,$KS,$u,$staff,$adm;$s=$a['sys'];$i=$a['id'];
  if($a['step']==1&&$s=='aua')echo '<div class=note>L’étape Candidature n’est terminée qu’une fois les paiements vérifiés et validés par un administrateur.</div>';
  echo '<table><tr><th>Document<th>Statut<th>Fichier<th></tr>';
  foreach($D as $d){echo '<tr><td>'.h($d['name']).'<td><span class="b '.$d['status'].'">'.$d['status'].'</span><td>'.($d['file']?'<a target=_blank href="?f='.$d['file'].'">voir</a>':'');echo '<td>';
-  if($d['status']!='ok')echo '<form method=post enctype=multipart/form-data class=in><input type=hidden name=a value=doc><input type=hidden name=id value='.$i.'><input type=hidden name=did value='.$d['id'].'><input type=file name=file required><button class=g>Envoyer</button></form> ';
+  if($d['status']!='ok')echo '<div class=addzone><form method=post enctype=multipart/form-data class=in><input type=hidden name=a value=doc><input type=hidden name=id value='.$i.'><input type=hidden name=did value='.$d['id'].'><input type=file name=file required><button class=g>Envoyer</button></form></div> ';
   if($staff&&$d['file']){echo fm(['a'=>'docst','id'=>$i,'did'=>$d['id'],'r'=>'ok'],'Valider').fm(['a'=>'docst','id'=>$i,'did'=>$d['id'],'r'=>'ko'],'À remplacer','r');}echo '</tr>';}
  $nm=$a['step']==2&&$staff?'Offer Letter':($a['step']==8?'Billet d’avion':'');
- echo '</table><form method=post enctype=multipart/form-data class=in><input type=hidden name=a value=doc><input type=hidden name=id value='.$i.'><input name=name value="'.h($nm).'" placeholder="Nom du document" required><input type=file name=file required><button class=g>Ajouter un document</button></form>';
+ echo '</table><div class=addzone><form method=post enctype=multipart/form-data class=in><input type=hidden name=a value=doc><input type=hidden name=id value='.$i.'><input name=name value="'.h($nm).'" placeholder="Nom du document" required><input type=file name=file required><button class=g>Ajouter un document</button></form></div>';
  echo '<h4>Paiements</h4><table><tr><th>Type<th>Mode<th>Montant<th>REF<th>Statut<th>Facture<th></tr>';
  foreach($P as $p){echo '<tr><td>'.h($K[$p['kind']]).'<td>'.$p['method'].'<td>'.h($p['amount'].' '.$p['cur']).'<td>'.h($p['ref']).($p['file']?' <a target=_blank href="?f='.$p['file'].'">justificatif</a>':'').'<td><span class="b '.$p['status'].'">'.$p['status'].'</span><td>'.h($p['inv']).($p['vat']?'<br><small>validé '.$p['vat'].' par '.h($p['vby']).'</small>':'').'<td>';
   if($p['status']=='pending'&&$staff&&($adm||$s=='awa'))echo fm(['a'=>'payv','pid'=>$p['id'],'r'=>'ok'],'Valider').fm(['a'=>'payv','pid'=>$p['id'],'r'=>'ko'],'Refuser','r');echo '</tr>';}
- echo '</table><form method=post enctype=multipart/form-data class=in><input type=hidden name=a value=pay><input type=hidden name=id value='.$i.'><select name=kind>';foreach($KS[$s] as $k)echo "<option value=$k>".h($K[$k]).'</option>';
- echo '</select><select name=method><option value=mvola>MVOLA (REF)<option value=cash>Cash au bureau<option value=swift>Virement (SWIFT)</select><input name=amount placeholder="Montant" size=10 required><select name=cur><option>MGA<option>EUR<option>USD<option>MUR</select><input name=ref placeholder="REF MVOLA"><input type=file name=file><button class=g>Soumettre le paiement</button></form><br>';
- if($s=='aua'&&in_array($a['step'],[4,7]))echo '<form method=post class=in><input type=hidden name=a value=house><input type=hidden name=id value='.$i.'><select name=c><option>Catalogue AUA<option>Hébergeur légal externe<option>Hébergement personnel</select><button class=g>Choisir l’hébergement</button></form> <small>L’agence AUA décline toute responsabilité si la réservation n’est pas finalisée 3 jours avant le départ.</small>';
+ echo '</table><div class=addzone><form method=post enctype=multipart/form-data class=in><input type=hidden name=a value=pay><input type=hidden name=id value='.$i.'><select name=kind>';foreach($KS[$s] as $k)echo "<option value=$k>".h($K[$k]).'</option>';
+ echo '</select><select name=method><option value=mvola>MVOLA (REF)<option value=cash>Cash au bureau<option value=swift>Virement (SWIFT)</select><input name=amount placeholder="Montant" size=10 required><select name=cur><option>MGA<option>EUR<option>USD<option>MUR</select><input name=ref placeholder="REF MVOLA"><input type=file name=file><button class=g>Soumettre le paiement</button></form></div><br>';
+ if($s=='aua'&&in_array($a['step'],[4,7]))echo '<div class=addzone><form method=post class=in><input type=hidden name=a value=house><input type=hidden name=id value='.$i.'><select name=c><option>Catalogue AUA<option>Hébergeur légal externe<option>Hébergement personnel</select><button class=g>Choisir l’hébergement</button></form></div> <small>L’agence AUA décline toute responsabilité si la réservation n’est pas finalisée 3 jours avant le départ.</small>';
  if(!$staff&&$a['step']==1&&one("SELECT 1 FROM pays WHERE app_id=? AND status='pending' AND created<?",[$i,date('Y-m-d H:i:s',time()-604800)]))echo fm(['a'=>'relance','id'=>$i],'Relancer l’agence');
  if($staff&&$a['step']<count($ST[$s])&&($a['step']>1||$adm||$s=='awa'))echo fm(['a'=>'next','id'=>$i],'Valider l’étape et passer à la suivante','g');
  if($a['user_id']==$u['id']||$staff)echo fm(['a'=>'recand','id'=>$i],'Recandidater — recommencer à l’étape 1 (Candidature)','r');
@@ -116,6 +116,8 @@ button.r:active{box-shadow:inset 4px 4px 9px #d8cccb,inset -4px -4px 9px var(--s
 input,select,textarea{font:inherit;padding:9px 12px;border:none;border-radius:10px;margin:3px 0;max-width:100%;background:var(--bg);color:var(--g);box-shadow:inset 4px 4px 8px var(--sh-d),inset -4px -4px 8px var(--sh-l)}
 input:focus,select:focus,textarea:focus{outline:2px solid rgba(242,141,53,.5)}
 form.in{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.addzone{display:none}body.showadd .addzone{display:block;margin-top:6px}
+button.addbtn{padding:8px 16px;font-size:14px;color:#fff;background:linear-gradient(145deg,#0a4a6e,#00283c);margin:8px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:7px 6px;border-bottom:1px solid #d5dce5;text-align:left;color:var(--g)}
 th{color:#0a4a6e}
@@ -154,7 +156,7 @@ if(!$u):?><div class=grid><form method=post class=box><h2>Connexion</h2><input t
  $unis=all("SELECT * FROM unis");$jobs=all("SELECT * FROM jobs");
  $apps=all("SELECT * FROM apps WHERE ".($u['role']=='client'?"user_id=?":($adm?"sys=?":"agent_id=?"))." ORDER BY id DESC",[$u['role']=='client'?$u['id']:($adm?$sy:$u['id'])]);
  if($adm):$pp=one("SELECT COUNT(*) c FROM pays p JOIN apps a ON a.id=p.app_id WHERE p.status='pending' AND a.sys=?",[$sy])['c'];echo "<div class=box><b>".count($apps)." dossiers</b> · <b>$pp paiements à vérifier</b></div>";?>
- <?php echo '<details><summary><b>Liste des candidats</b> ('.count($apps).')</summary><table><tr><th>#<th>Candidat<th>Email<th>Parcours<th>Étape actuelle<th></tr>';
+ <?php echo '<details><summary><b>Liste des candidats</b> ('.count($apps).')</summary><button type=button class=addbtn>Ajouter les dossiers</button><br><table><tr><th>#<th>Candidat<th>Email<th>Parcours<th>Étape actuelle<th></tr>';
  foreach($apps as $a){$cl2=one("SELECT name,email FROM users WHERE id=?",[$a['user_id']]);
   $ld=[];foreach(all("SELECT what,`at` FROM logs WHERE app_id=? AND what LIKE 'Étape validée : %' ORDER BY id",[$a['id']]) as $l){$k=$l['what'];$ld[trim(substr($k,strpos($k,':')+1))]=$l['at'];}
   echo '<tr><td>#'.$a['id'].'<td><b>'.h($cl2['name']).'</b><td>'.h($cl2['email']).'<td><ul class=steps>';
@@ -180,7 +182,7 @@ if(!$u):?><div class=grid><form method=post class=box><h2>Connexion</h2><input t
  <script id=unis type="application/json"><?=json_encode(array_map(fn($x)=>['id'=>$x['id'],'country'=>$x['country'],'name'=>$x['name'],'fields'=>$x['fields']],$unis),JSON_HEX_TAG)?></script>
  <?php else:?><select name=job><?php foreach($jobs as $j)echo '<option value='.$j['id'].'>'.h($j['code'].' · '.$j['title'].' · '.$j['company'].' · '.$j['salary']).'</option>';?></select><?php endif?>
  <textarea readonly rows=5><?=h(@file_get_contents(__DIR__.'/contrat.txt'))?></textarea><label><input type=checkbox name=ok value=1> J’ai lu et j’accepte le contrat de prestation</label><br><button>Créer le dossier</button></form></details>
- <h2>Dossiers</h2><?php foreach($apps as $a)card($a);if(!$apps)echo '<p>Aucun dossier.</p>';}endif?>
+ <h2>Dossiers</h2><button type=button class=addbtn>Ajouter les dossiers</button><?php foreach($apps as $a)card($a);if(!$apps)echo '<p>Aucun dossier.</p>';}endif?>
 </main><script>
 const U=JSON.parse(document.getElementById('unis')?.textContent||'[]'),$=s=>document.querySelector(s),dest=$('#dest'),uni=$('#uni'),fld=$('#fld');
 function ff(){const x=U.find(y=>y.id==uni.value);fld.innerHTML=(x?x.fields.split(','):[]).map(f=>`<option>${f.trim()}</option>`).join('')}
@@ -201,4 +203,5 @@ document.querySelectorAll('input[type=file]').forEach(function(inp){
 });
 
 document.querySelectorAll('.voirbtn').forEach(function(b){b.addEventListener('click',function(){const r=document.getElementById(b.dataset.c);if(!r)return;const v=r.style.display==='none';r.style.display=v?'':'none';b.textContent=v?'Masquer \u25B4':'Voir \u25BE';});});
+document.querySelectorAll('.addbtn').forEach(function(b){b.addEventListener('click',function(){const on=document.body.classList.toggle('showadd');document.querySelectorAll('.addbtn').forEach(function(x){x.textContent=on?'Masquer les ajouts':'Ajouter les dossiers';});});});
 </script></body></html>
