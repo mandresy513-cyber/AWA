@@ -182,7 +182,7 @@ if(!$u):?><div class=grid><form method=post class=box><h2>Connexion</h2><input t
  <script id=unis type="application/json"><?=json_encode(array_map(fn($x)=>['id'=>$x['id'],'country'=>$x['country'],'name'=>$x['name'],'fields'=>$x['fields']],$unis),JSON_HEX_TAG)?></script>
  <?php else:?><select name=job><?php foreach($jobs as $j)echo '<option value='.$j['id'].'>'.h($j['code'].' · '.$j['title'].' · '.$j['company'].' · '.$j['salary']).'</option>';?></select><?php endif?>
  <textarea readonly rows=5><?=h(@file_get_contents(__DIR__.'/contrat.txt'))?></textarea><label><input type=checkbox name=ok value=1> J’ai lu et j’accepte le contrat de prestation</label><br><button>Créer le dossier</button></form></details>
- <h2>Dossiers</h2><button type=button class=addbtn>Ajouter les dossiers</button><?php foreach($apps as $a)card($a);if(!$apps)echo '<p>Aucun dossier.</p>';}endif?>
+ <?php if(!$adm):?><h2>Dossiers</h2><button type=button class=addbtn>Ajouter les dossiers</button><?php foreach($apps as $a)card($a);if(!$apps)echo '<p>Aucun dossier.</p>';endif;}endif?>
 </main><script>
 const U=JSON.parse(document.getElementById('unis')?.textContent||'[]'),$=s=>document.querySelector(s),dest=$('#dest'),uni=$('#uni'),fld=$('#fld');
 function ff(){const x=U.find(y=>y.id==uni.value);fld.innerHTML=(x?x.fields.split(','):[]).map(f=>`<option>${f.trim()}</option>`).join('')}
