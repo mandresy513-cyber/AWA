@@ -39,8 +39,8 @@ th{color:var(--o)}
 .b.ko,.b.rejected{color:#ff9f9f;background:rgba(220,70,70,.12);border-color:rgba(220,70,70,.4)}
 .b.pending{color:var(--o);background:rgba(237,138,46,.12);border-color:rgba(237,138,46,.4)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.hero{display:flex;align-items:center;justify-content:center;gap:64px;min-height:calc(100vh - 82px);padding:34px 22px;flex-wrap:wrap}
-.herotxt{max-width:580px}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;min-height:calc(100vh - 82px);padding:34px 22px;text-align:center}
+.herotxt{max-width:660px;display:flex;flex-direction:column;align-items:center}
 .spbadge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);color:#fff;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;margin-bottom:18px}
 .spbadge svg{color:var(--o)}
 .herotxt h1{font-size:clamp(30px,4.6vw,46px);line-height:1.16;margin:0 0 14px;color:#fff;font-weight:800}
