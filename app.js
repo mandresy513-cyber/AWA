@@ -80,10 +80,10 @@ st.textContent = `
 .ap-fermer:hover{background:rgba(255,255,255,.14);color:#fff}
 .ap-x{width:14px;height:14px;display:block}
 @property --ap-a{syntax:'<angle>';initial-value:0deg;inherits:false}
-.ap-anneau{width:112px;height:112px;margin:0 auto 16px;border-radius:30px;padding:3px;background:conic-gradient(from var(--ap-a),rgba(237,138,46,0) 0deg,#ED8A2E 70deg,rgba(237,138,46,0) 150deg,rgba(247,178,107,.9) 230deg,rgba(237,138,46,0) 310deg);animation:ap-tourne 3.4s linear infinite;position:relative}
+.ap-anneau{width:78px;height:78px;margin:0 auto 14px;border-radius:22px;padding:3px;background:conic-gradient(from var(--ap-a),rgba(237,138,46,0) 0deg,#ED8A2E 70deg,rgba(237,138,46,0) 150deg,rgba(247,178,107,.9) 230deg,rgba(237,138,46,0) 310deg);animation:ap-tourne 3.4s linear infinite;position:relative}
 @keyframes ap-tourne{to{--ap-a:360deg}}
-.ap-avatar{width:100%;height:100%;border-radius:27px;background:linear-gradient(160deg,#1c1410,#0d1117);border:1px solid rgba(237,138,46,.4);color:#f0a35c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:36px;letter-spacing:2px;overflow:hidden}
-.ap-avatar img{width:100%;height:100%;object-fit:cover;border-radius:27px}
+.ap-avatar{width:100%;height:100%;border-radius:19px;background:linear-gradient(160deg,#1c1410,#0d1117);border:1px solid rgba(237,138,46,.4);color:#f0a35c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;letter-spacing:2px;overflow:hidden}
+.ap-avatar img{width:100%;height:100%;object-fit:cover;border-radius:19px}
 .ap-nom{margin:2px 0 4px;font-size:19px;font-weight:800;letter-spacing:1.5px}
 .ap-role{margin:0;font-size:15px;font-weight:600;color:#f0a35c;letter-spacing:2.5px}
 .ap-lieu{margin:4px 0 16px;color:#9ca3af;font-size:13px}
