@@ -1,4 +1,4 @@
-:root{--o:#ED8A2E;--g:#0E4147;--bg:#0a2e33;--card:#113a41;--line:rgba(255,255,255,.09);--tx:#eaf1f2;--tx2:#9fbcc1}
+:root{--o:#ED8A2E;--g:#0E4147;--bg:#0a2e33;--card:#113a41;--line:rgba(255,255,255,.09);--tx:#eaf1f2;--tx2:#9fbcc1;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font-family:'DM Sans',sans-serif;background:#0a2e33;color:var(--tx)}
 body::before{content:'';position:fixed;inset:0;z-index:-2;background:url('morne.webp') center/cover no-repeat}
@@ -56,6 +56,7 @@ th{color:var(--o)}
 .fld svg{flex:none;color:var(--tx2)}
 .fld input,.fld select{border:none;background:transparent;flex:1;min-width:0;padding:12px 0;margin:0;outline:none;box-shadow:none}
 .fld input:focus,.fld select:focus{outline:none}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,textarea:-webkit-autofill:hover,textarea:-webkit-autofill:focus,select:-webkit-autofill,select:-webkit-autofill:hover,select:-webkit-autofill:focus{-webkit-text-fill-color:var(--tx);-webkit-box-shadow:0 0 0 1000px #16434b inset;caret-color:var(--tx);transition:background-color 99999s ease-in-out 0s}
 .mmain{width:100%;padding:13px;color:#fff;background:linear-gradient(145deg,#f09a45,#d9741a);border:none;border-radius:12px;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .mghost{width:100%;background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px}
 .msep{display:flex;align-items:center;gap:12px;color:var(--tx2);font-size:13px}
@@ -103,7 +104,8 @@ input[type=file].filehide{position:absolute;width:1px;height:1px;opacity:0;overf
 .slbtn{position:absolute;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:16px}
 .slL{left:6px}.slR{right:6px}
 
-body.lt{--card:#ffffff;--line:rgba(14,65,71,.14);--tx:#0E4147;--tx2:#5a7a80;background:linear-gradient(160deg,#eef2f4,#e2eaee 55%,#f2f5f6)}
+body.lt{--card:#ffffff;--line:rgba(14,65,71,.14);--tx:#0E4147;--tx2:#5a7a80;background:linear-gradient(160deg,#eef2f4,#e2eaee 55%,#f2f5f6);color-scheme:light}
+body.lt input:-webkit-autofill,body.lt input:-webkit-autofill:hover,body.lt input:-webkit-autofill:focus,body.lt textarea:-webkit-autofill,body.lt select:-webkit-autofill{-webkit-text-fill-color:#0E4147;-webkit-box-shadow:0 0 0 1000px #ffffff inset;caret-color:#0E4147}
 body.lt header{background:rgba(255,255,255,.92)}
 body.lt .card,body.lt details,body.lt .box{box-shadow:0 10px 24px rgba(14,65,71,.12)}
 body.lt button{background:#f2f5f6;color:#0E4147}
