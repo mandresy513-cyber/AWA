@@ -26,7 +26,7 @@ form.in{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .addzone{display:none}.showadd .addzone{display:block;margin-top:6px}
 #docpanel{position:fixed;right:12px;top:66px;z-index:70;display:none;background:rgba(12,44,50,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.45);padding:14px;width:min(430px,92vw);max-height:72vh;overflow:auto}
 #docpanel.open{display:block}
-#docpanel .dph{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#docpanel .dph{display:flex;align-items:center;gap:10px;margin-bottom:6px;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
 #docpanel .dph b{flex:1;color:var(--tx);font-size:15px}
 #docpanel .dpx{padding:4px 11px;font-size:14px}
 #docpanel .dpc .addzone{display:block;margin:10px 0}
