@@ -234,3 +234,25 @@ voile.addEventListener('click', (e) => { if (e.target === voile) ferme(); });
 voile.querySelector('.ap-fermer').addEventListener('click', ferme);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ferme(); });
 })();
+
+/* ===== v61 : filtres par destination + document de contrat (panneau) ===== */
+document.querySelectorAll('.desttabs').forEach(w=>{
+  const t=document.querySelector(w.dataset.t);if(!t)return;
+  w.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-d]');if(!b)return;
+    w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    const d=b.dataset.d;
+    if(t.tagName==='TABLE'){
+      t.querySelectorAll('tr[data-pair]').forEach(r=>{
+        r.style.display=(!d||r.dataset.d===d)?'':'none';
+        const p=document.getElementById(r.dataset.pair);if(p)p.style.display='none';
+      });
+    }else{
+      t.querySelectorAll('.card').forEach(c=>{c.style.display=(!d||c.dataset.d===d)?'':'none';});
+    }
+  });
+});
+document.querySelectorAll('.ctb').forEach(b=>{
+  const w=b.nextElementSibling;if(!w)return;
+  b.addEventListener('click',()=>{const z=w.querySelectorAll('.addzone');if(z.length)dpOpen(b,z,'Document de contrat (Word / PDF)');});
+});
