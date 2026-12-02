@@ -256,3 +256,45 @@ document.querySelectorAll('.ctb').forEach(b=>{
   const w=b.nextElementSibling;if(!w)return;
   b.addEventListener('click',()=>{const z=w.querySelectorAll('.addzone');if(z.length)dpOpen(b,z,'Document de contrat (Word / PDF)');});
 });
+
+/* ===== v63 : signature numérique — le candidat dessine sa signature (souris / doigt) ===== */
+(() => {
+const cv = document.getElementById('sigpad');
+if (!cv) return;
+const val = document.getElementById('sigval');
+const clr = document.getElementById('sigclear');
+const form = cv.closest('form');
+const ctx = cv.getContext('2d');
+let draw = false, has = false;
+const pos = (e) => {
+  const r = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return [(t.clientX - r.left) * cv.width / r.width, (t.clientY - r.top) * cv.height / r.height];
+};
+const start = (e) => { draw = true; has = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p[0], p[1]); };
+const move = (e) => {
+  if (!draw) return;
+  if (e.touches) e.preventDefault();
+  const p = pos(e);
+  ctx.strokeStyle = '#0E4147'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineTo(p[0], p[1]); ctx.stroke();
+};
+const end = () => { draw = false; };
+cv.addEventListener('mousedown', start);
+window.addEventListener('mousemove', move);
+window.addEventListener('mouseup', end);
+cv.addEventListener('touchstart', start, { passive: true });
+cv.addEventListener('touchmove', move, { passive: false });
+cv.addEventListener('touchend', end);
+cv.addEventListener('touchcancel', end);
+const clear = () => { ctx.clearRect(0, 0, cv.width, cv.height); has = false; if (val) val.value = ''; };
+if (clr) clr.addEventListener('click', (e) => { e.preventDefault(); clear(); });
+if (form) form.addEventListener('submit', (e) => {
+  if (!has || cv.toDataURL('image/png').length < 1200) {
+    e.preventDefault();
+    alert('Veuillez dessiner votre signature dans le cadre avant de valider.');
+    return;
+  }
+  if (val) val.value = cv.toDataURL('image/png');
+});
+})();

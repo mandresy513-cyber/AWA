@@ -184,3 +184,7 @@ body.lt .desttabs button{background:rgba(255,255,255,.5);color:var(--tx)}
 body.lt .desttabs button.on{background:var(--o);color:#fff}
 body.lt .flag{background:rgba(226,235,237,.6)}
 body.lt .catc{background:rgba(226,235,237,.5)}
+
+/* ===== v63 : signature numérique (contrat candidat) ===== */
+.sigpad{width:100%;max-width:640px;height:170px;border:2px dashed var(--g,#0E4147);border-radius:12px;background:rgba(255,255,255,.9);touch-action:none;cursor:crosshair;display:block;margin:4px 0}
+body.lt .sigpad{background:rgba(255,255,255,.72)}
