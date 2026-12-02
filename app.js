@@ -36,8 +36,9 @@ function dpOpen(btn,nodes,title){
  dpEl=document.getElementById('docpanel');
  if(!dpEl){
   dpEl=document.createElement('div');dpEl.id='docpanel';
-  dpEl.innerHTML='<div class=dph><b></b><button type=button class=dpx aria-label="Fermer">\u2715</button></div><div class=dpc></div>';
-  try{const pp=JSON.parse(localStorage.getItem('docpanel-pos')||'null');if(pp&&pp.x!=null){const mx=Math.max(0,window.innerWidth-dpEl.offsetWidth),my=Math.max(0,window.innerHeight-dpEl.offsetHeight);dpEl.style.left=Math.min(pp.x,mx)+'px';dpEl.style.top=Math.min(pp.y,my)+'px';dpEl.style.right='auto';}}catch(_){}
+  dpEl.innerHTML='<div class=dph><b></b><button type=button class=dpx aria-label="Fermer">\u2715</button></div><div class=dpc></div><div class=drs title="Redimensionner"></div>';
+  try{const pp=JSON.parse(localStorage.getItem('docpanel-pos')||'null');if(pp&&pp.x!=null){dpEl.style.left=Math.min(pp.x,Math.max(0,window.innerWidth-280))+'px';dpEl.style.top=Math.min(pp.y,Math.max(0,window.innerHeight-160))+'px';dpEl.style.right='auto';}}catch(_){}
+  try{const ps=JSON.parse(localStorage.getItem('docpanel-size')||'null');if(ps&&ps.w){dpEl.style.width=Math.min(ps.w,window.innerWidth-16)+'px';dpEl.style.height=Math.min(ps.h,window.innerHeight-16)+'px';}}catch(_){}
   document.body.appendChild(dpEl);
   const hd=dpEl.querySelector('.dph');
   hd.addEventListener('mousedown',dpDown);
@@ -63,6 +64,17 @@ window.addEventListener('mouseup',function(){if(dpd){dpd=null;dpSave();}});
 window.addEventListener('touchmove',function(e){if(dpd){const t=e.touches[0];dpPlace(t.clientX,t.clientY);}},{passive:true});
 window.addEventListener('touchend',function(){if(dpd){dpd=null;dpSave();}});
 window.addEventListener('resize',function(){if(dpEl&&dpEl.classList.contains('open')&&dpEl.style.left){dpd={dx:0,dy:0};dpPlace(parseFloat(dpEl.style.left)+0,parseFloat(dpEl.style.top)+0);dpd=null;}});
+/* Redimensionnement par la poignée (coin bas-droit), souris + tactile, taille mémorisée */
+let dpr=null;
+function dpSaveSize(){try{localStorage.setItem('docpanel-size',JSON.stringify({w:dpEl.offsetWidth,h:dpEl.offsetHeight}));}catch(_){}}
+function dpRMove(x,y){if(!dpr||!dpEl)return;const w=Math.min(Math.max(300,dpr.w+(x-dpr.x)),window.innerWidth-16);const h=Math.min(Math.max(220,dpr.h+(y-dpr.y)),window.innerHeight-16);dpEl.style.width=w+'px';dpEl.style.height=h+'px';}
+function dpRStart(e){if(!dpEl||!dpEl.classList.contains('open'))return;const t=e.touches?e.touches[0]:e;const r=dpEl.getBoundingClientRect();dpr={x:t.clientX,y:t.clientY,w:r.width,h:r.height};if(e.preventDefault)e.preventDefault();}
+document.addEventListener('mousedown',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('drs'))dpRStart(e);});
+document.addEventListener('mousemove',function(e){if(dpr)dpRMove(e.clientX,e.clientY);});
+document.addEventListener('mouseup',function(){if(dpr){dpr=null;dpSaveSize();}});
+document.addEventListener('touchstart',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('drs'))dpRStart(e);},{passive:false});
+document.addEventListener('touchmove',function(e){if(dpr){const t=e.touches[0];dpRMove(t.clientX,t.clientY);}},{passive:true});
+document.addEventListener('touchend',function(){if(dpr){dpr=null;dpSaveSize();}});
 document.querySelectorAll('.addbtn').forEach(function(b){b.addEventListener('click',function(){const w=b.closest('.card')||b.closest('td');if(!w)return;if(dpBtn===b)dpClose();else dpOpen(b,w.querySelectorAll('.addzone'),'Dossiers \u00e0 fournir \u2014 ajouter les fichiers');});});
 /* « Choisir les dossiers » (partenaires) : ouvre le même panneau flottant au lieu de dérouler dans le tableau */
 document.querySelectorAll('details.ckd').forEach(function(d){const sm=d.querySelector('summary');if(!sm)return;sm.addEventListener('click',function(e){e.preventDefault();if(dpBtn===sm)dpClose();else dpOpen(sm,[d.querySelector('form')],'Choisir les dossiers du partenaire');});});
