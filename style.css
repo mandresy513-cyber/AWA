@@ -46,7 +46,25 @@ th{color:var(--o)}
 .herotxt h1{font-size:clamp(30px,4.6vw,46px);line-height:1.16;margin:0 0 14px;color:#fff;font-weight:800}
 .herotxt h1 span{color:var(--o)}
 .herotxt p{color:#e8f0f2;font-size:16px;line-height:1.65;margin:0}
-.herocard{width:100%;max-width:430px}
+.authwrap{min-height:calc(100vh - 82px);display:flex;align-items:center;justify-content:center;padding:34px 20px}
+.herocard{width:100%;max-width:440px}
+.mcard{display:flex;flex-direction:column;gap:12px}
+.mcard h2{margin:0;font-size:24px}
+.msub{margin:-4px 0 4px;color:var(--tx2);font-size:14px;line-height:1.5}
+.fld{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:0 14px;transition:border-color .15s,background .15s}
+.fld:focus-within{border-color:var(--o);background:rgba(255,255,255,.1)}
+.fld svg{flex:none;color:var(--tx2)}
+.fld input,.fld select{border:none;background:transparent;flex:1;min-width:0;padding:12px 0;margin:0;outline:none;box-shadow:none}
+.fld input:focus,.fld select:focus{outline:none}
+.mmain{width:100%;padding:13px;color:#fff;background:linear-gradient(145deg,#f09a45,#d9741a);border:none;border-radius:12px;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.mghost{width:100%;background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px}
+.msep{display:flex;align-items:center;gap:12px;color:var(--tx2);font-size:13px}
+.msep::before,.msep::after{content:'';flex:1;border-top:1px solid var(--line)}
+body.lt .fld{background:#fff;border-color:rgba(14,65,71,.18)}
+body.lt .fld:focus-within{border-color:var(--o);background:#fff}
+body.lt .mmain{box-shadow:0 8px 18px rgba(237,138,46,.35)}
+body.lt .msub,body.lt .msep{color:#5a7a80}
+body.lt .msep::before,body.lt .msep::after{border-top-color:rgba(14,65,71,.18)}
 .ctarow{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
 button.ctamain{padding:14px 26px;font-size:16px;color:#fff;background:linear-gradient(145deg,#f09a45,#d9741a);border:none;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 button.ctaghost{padding:14px 26px;font-size:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -57,8 +75,6 @@ button.hdrghost{padding:8px 18px;font-size:14px;background:transparent;border:1p
 body.lt button.ctaghost,body.lt button.hdrghost{background:rgba(255,255,255,.6);border-color:rgba(14,65,71,.4);color:#0E4147}
 body.lt #destcard p{color:#2b4d54}
 #loginbox,#regbox{width:100%}
-
-#loginbox,#regbox{width:100%;max-width:420px}
 #loginbox .box{margin-bottom:10px}
 .auth .box button{width:100%}
 .auth input:not([type=hidden]),.auth select{width:100%}
