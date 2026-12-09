@@ -402,7 +402,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('click',function(e){
  const b=e.target.closest('.stjump');if(!b)return;
  const card=b.closest('.card');if(!card)return;
- const sec=card.querySelector('.secpay');if(!sec)return;
+ const sec=card.querySelector('.stcur')||card.querySelector('.secpay');if(!sec)return;
  const secs=stSections(card);const idx=secs.indexOf(sec);
  if(idx>=0)stShow(card,idx);
  sec.scrollIntoView({behavior:'smooth',block:'start'});
