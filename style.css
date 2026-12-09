@@ -205,3 +205,5 @@ body.lt .sigpad{background:rgba(255,255,255,.72)}
 /* ===== v78 : listes par étape (titres + compteur de navigation) ===== */
 .sttl{font-weight:800;font-size:14px;color:var(--g,#0E4147);margin:2px 0 8px}
 .stpos{font-weight:700;font-size:13px;opacity:.65;align-self:center;min-width:44px;text-align:center}
+/* ===== v82 : formulaire de paiement toujours visible dans la liste de l'étape en cours ===== */
+.stsec .payzone{display:block;margin:10px 0}
