@@ -258,8 +258,8 @@ document.querySelectorAll('.ctb').forEach(b=>{
 });
 
 /* ===== v65 : signature numérique — toutes les zones de signature (souris / doigt) ===== */
-(() => {
-document.querySelectorAll('canvas.sigpad').forEach((cv) => {
+function fbSig(root){
+root.querySelectorAll('canvas.sigpad').forEach((cv) => {
   const form = cv.closest('form');
   if (!form || form.dataset.sigpad) return;
   form.dataset.sigpad = '1';
@@ -299,7 +299,8 @@ document.querySelectorAll('canvas.sigpad').forEach((cv) => {
     if (val) val.value = cv.toDataURL('image/png');
   });
 });
-})();
+}
+fbSig(document);
 
 /* ===== v65 : après une action, la page reste sur le dossier concerné ===== */
 if (location.hash) {
@@ -317,3 +318,68 @@ if (window.DPOPEN) {
     if (btn) dpOpen(btn, card.querySelectorAll('.addzone'), 'Dossiers à fournir — ajouter les fichiers');
   }
 }
+
+/* ===== v68 : style Facebook — les actions s'exécutent en arrière-plan (fetch),
+   la page ne se recharge plus : on reste toujours au même endroit ===== */
+(() => {
+function fbToast(t){
+  let d=document.getElementById('fbtoast');
+  if(!d){d=document.createElement('div');d.id='fbtoast';d.className='note';d.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:opacity .4s';document.body.appendChild(d);}
+  d.textContent=t;d.style.opacity='1';d.style.display='block';
+  clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0';setTimeout(function(){d.style.display='none';},450);},4200);
+}
+function fbRebind(root){
+  if(!root)return;
+  root.querySelectorAll('.addbtn').forEach(function(b){
+    if(b.dataset.fbb)return;b.dataset.fbb='1';
+    b.addEventListener('click',function(){const w=b.closest('.card')||b.closest('td');if(!w)return;if(dpBtn===b)dpClose();else dpOpen(b,w.querySelectorAll('.addzone'),'Dossiers à fournir — ajouter les fichiers');});
+  });
+  root.querySelectorAll('input[type=file]').forEach(function(inp){
+    if(inp.previousElementSibling&&inp.previousElementSibling.classList.contains('filebtn'))return;
+    if(inp.closest('#docpanel'))return;
+    inp.classList.add('filehide');
+    const b=document.createElement('label');b.className='filebtn';b.innerHTML=IC.clip+'<span>Choisir un fichier</span>';
+    inp.parentNode.insertBefore(b,inp);
+    b.addEventListener('click',function(){inp.click();});
+    inp.addEventListener('change',function(){const f=inp.files[0];if(!f)return;const e=(f.name.split('.').pop()||'').toLowerCase();const t=FT[e]||e.toUpperCase();const ic=(t==='Image')?IC.img:IC.file;let th='';if((f.type||'').indexOf('image/')===0)th='<img src="'+URL.createObjectURL(f)+'" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:6px">';b.innerHTML=ic+th+'<span>'+esc(t+' \u2014 '+f.name)+'</span>';b.classList.add('has');});
+  });
+  root.querySelectorAll('.voirbtn').forEach(function(b){
+    if(b.dataset.fbv)return;b.dataset.fbv='1';
+    b.addEventListener('click',function(){const r=document.getElementById(b.dataset.c);if(!r)return;const v=r.style.display==='none';r.style.display=v?'':'none';b.textContent=v?'Masquer \u25B4':'Voir \u25BE';});
+  });
+  root.querySelectorAll('form').forEach(function(f){
+    const k=f.querySelector('select[name=kind]'),m=f.querySelector('select[name=mode]');
+    if(!k||!m||f.dataset.fbp)return;f.dataset.fbp='1';
+    payform(f);k.addEventListener('change',function(){payform(f);});m.addEventListener('change',function(){payform(f);});
+  });
+  if(typeof fbSig==='function')fbSig(root);
+}
+document.addEventListener('submit',function(e){
+  const f=e.target;
+  if(!f||!f.closest)return;
+  const card=f.closest('.card')||(f.closest('#docpanel')&&dpBtn?dpBtn.closest('.card'):null);
+  if(!card||!card.id||card.id.indexOf('card')!==0)return;
+  if(f.dataset.fbs)return;f.dataset.fbs='1';
+  e.preventDefault();
+  const wasOpen=dpEl&&dpEl.classList.contains('open');
+  const dptitle=wasOpen?dpEl.querySelector('.dph b').textContent:'';
+  const btn=f.querySelector('button:not([type=button])');
+  if(btn)btn.disabled=true;
+  fetch(location.pathname+location.search,{method:'POST',body:new FormData(f),credentials:'same-origin'})
+   .then(function(r){return r.text();})
+   .then(function(html){
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const nc=doc.getElementById(card.id);
+      if(!nc){location.reload();return;}
+      if(typeof dpClose==='function')dpClose();
+      card.replaceWith(nc);
+      history.replaceState(null,'',location.pathname+location.search);
+      const fm=doc.getElementById('fmsg');
+      if(fm&&fm.textContent.trim())fbToast(fm.textContent.trim());
+      fbRebind(nc);
+      if(wasOpen){const b=nc.querySelector('.addbtn');if(b)dpOpen(b,nc.querySelectorAll('.addzone'),dptitle||'Dossiers \u00e0 fournir \u2014 ajouter les fichiers');}
+      nc.scrollIntoView({block:'nearest',behavior:'smooth'});
+   })
+   .catch(function(){location.reload();});
+});
+})();
