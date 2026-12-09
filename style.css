@@ -201,3 +201,7 @@ body.lt .sigpad{background:rgba(255,255,255,.72)}
 .pdt{margin:6px 0;border:1px solid rgba(14,65,71,.25);border-radius:10px;padding:0 12px}
 .pdt summary{cursor:pointer;font-weight:700;padding:9px 0}
 .pdt[open]{padding-bottom:8px}
+
+/* ===== v78 : listes par étape (titres + compteur de navigation) ===== */
+.sttl{font-weight:800;font-size:14px;color:var(--g,#0E4147);margin:2px 0 8px}
+.stpos{font-weight:700;font-size:13px;opacity:.65;align-self:center;min-width:44px;text-align:center}

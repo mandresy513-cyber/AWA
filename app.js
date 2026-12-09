@@ -385,13 +385,19 @@ document.addEventListener('submit',function(e){
 });
 })();
 
-/* ===== v72 : navigation Précédent/Suivant entre les sections de l'étape ===== */
+/* ===== v78 : navigation entre les listes d'étapes (Précédent/Suivant + compteur) ===== */
+function stSections(card){return Array.prototype.filter.call(card.querySelectorAll('.stsec'),function(x){return x.dataset.step;});}
+function stShow(card,idx){const secs=stSections(card);secs.forEach(function(x,i){x.style.display=i===idx?'':'none';});const nav=card.querySelector('.stnav');const pos=nav&&nav.querySelector('.stpos');if(pos)pos.textContent=(idx+1)+' / '+secs.length;}
 document.addEventListener('click',function(e){
  const b=e.target.closest('.stnb');if(!b)return;
  const card=b.closest('.card');if(!card)return;
- const t=b.getAttribute('data-t');
- const d=card.querySelector('.secdocs'),p=card.querySelector('.secpay');
- if(d)d.style.display=(t=='secdocs')?'':'none';
- if(p)p.style.display=(t=='secpay')?'':'none';
+ const secs=stSections(card);
+ if(secs.length<2){const nav=b.closest('.stnav');if(nav)nav.style.display='none';return;}
+ let cur=0;secs.forEach(function(x,i){if(x.style.display!=='none')cur=i;});
+ cur+=(b.getAttribute('data-t')==='prev')?-1:1;
+ cur=Math.max(0,Math.min(secs.length-1,cur));
+ stShow(card,cur);
  b.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
+function stInit(){document.querySelectorAll('.stnav').forEach(function(nav){const card=nav.closest('.card');if(!card)return;const secs=stSections(card);if(secs.length<2){nav.style.display='none';return;}let cur=0;secs.forEach(function(x,i){if(x.style.display!=='none')cur=i;});const pos=nav.querySelector('.stpos');if(pos)pos.textContent=(cur+1)+' / '+secs.length;});}
+stInit();
