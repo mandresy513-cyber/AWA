@@ -383,3 +383,14 @@ document.addEventListener('submit',function(e){
    .catch(function(){location.hash=card.id;location.reload();});
 });
 })();
+
+/* ===== v72 : navigation Précédent/Suivant entre les sections de l'étape ===== */
+document.addEventListener('click',function(e){
+ const b=e.target.closest('.stnb');if(!b)return;
+ const card=b.closest('.card');if(!card)return;
+ const t=b.getAttribute('data-t');
+ const d=card.querySelector('.secdocs'),p=card.querySelector('.secpay');
+ if(d)d.style.display=(t=='secdocs')?'':'none';
+ if(p)p.style.display=(t=='secpay')?'':'none';
+ b.scrollIntoView({behavior:'smooth',block:'nearest'});
+});

@@ -192,3 +192,7 @@ body.lt .sigpad{background:rgba(255,255,255,.72)}
 /* ===== v71 : etiquette des zones d'upload (nom du document + statut) ===== */
 .azlbl{font-size:13px;font-weight:700;margin:0 0 5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;line-height:1.3}
 .azlbl .b{font-size:11px;font-weight:700}
+
+/* ===== v72 : navigation Précédent/Suivant entre sections ===== */
+.stnav{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.stnb{font-size:13px;padding:6px 10px}
