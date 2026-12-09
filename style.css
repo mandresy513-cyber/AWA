@@ -196,3 +196,8 @@ body.lt .sigpad{background:rgba(255,255,255,.72)}
 /* ===== v72 : navigation Précédent/Suivant entre sections ===== */
 .stnav{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
 .stnb{font-size:13px;padding:6px 10px}
+
+/* ===== v76 : section Paiements repliable ===== */
+.pdt{margin:6px 0;border:1px solid rgba(14,65,71,.25);border-radius:10px;padding:0 12px}
+.pdt summary{cursor:pointer;font-weight:700;padding:9px 0}
+.pdt[open]{padding-bottom:8px}
