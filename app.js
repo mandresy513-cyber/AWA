@@ -370,7 +370,7 @@ document.addEventListener('submit',function(e){
    .then(function(html){
       const doc=new DOMParser().parseFromString(html,'text/html');
       const nc=doc.getElementById(card.id);
-      if(!nc){location.reload();return;}
+      if(!nc){location.hash=card.id;location.reload();return;}
       if(typeof dpClose==='function')dpClose();
       card.replaceWith(nc);
       history.replaceState(null,'',location.pathname+location.search);
@@ -380,6 +380,6 @@ document.addEventListener('submit',function(e){
       if(wasOpen){const b=nc.querySelector('.addbtn');if(b)dpOpen(b,nc.querySelectorAll('.addzone'),dptitle||'Dossiers \u00e0 fournir \u2014 ajouter les fichiers');}
       nc.scrollIntoView({block:'nearest',behavior:'smooth'});
    })
-   .catch(function(){location.reload();});
+   .catch(function(){location.hash=card.id;location.reload();});
 });
 })();
