@@ -51,6 +51,7 @@ function dpOpen(btn,nodes,title){
  const box=dpEl.querySelector('.dpc');box.innerHTML='';
  dpZones.forEach(function(z){box.appendChild(z.el);});
  dpEl.querySelector('.dph b').textContent=title;
+ try{const r=dpEl.getBoundingClientRect();if(dpEl.style.left){const mx=Math.max(0,window.innerWidth-120),my=Math.max(0,window.innerHeight-120);dpEl.style.left=Math.min(Math.max(0,r.left),mx)+'px';dpEl.style.top=Math.min(Math.max(0,r.top),my)+'px';}}catch(_){}
  dpEl.classList.add('open');
  btn.textContent='Masquer les dossiers';
 }
@@ -75,7 +76,7 @@ document.addEventListener('mouseup',function(){if(dpr){dpr=null;dpSaveSize();}})
 document.addEventListener('touchstart',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('drs'))dpRStart(e);},{passive:false});
 document.addEventListener('touchmove',function(e){if(dpr){const t=e.touches[0];dpRMove(t.clientX,t.clientY);}},{passive:true});
 document.addEventListener('touchend',function(){if(dpr){dpr=null;dpSaveSize();}});
-document.querySelectorAll('.addbtn').forEach(function(b){b.addEventListener('click',function(){const w=b.closest('.card')||b.closest('td');if(!w)return;if(dpBtn===b)dpClose();else dpOpen(b,w.querySelectorAll('.addzone:not([data-old])'),'Dossiers \u00e0 fournir \u2014 ajouter les fichiers');});});
+document.querySelectorAll('.addbtn').forEach(function(b){b.addEventListener('click',function(){const w=b.closest('.card')||b.closest('td');if(!w)return;if(dpBtn===b)dpClose();else dpOpen(b,w.querySelectorAll('.addzone:not([data-old]):not(.payzone)'),'Dossiers \u00e0 fournir \u2014 ajouter les fichiers');});});
 /* « Choisir les dossiers » (partenaires) : ouvre le même panneau flottant au lieu de dérouler dans le tableau */
 document.querySelectorAll('details.ckd').forEach(function(d){const sm=d.querySelector('summary');if(!sm)return;sm.addEventListener('click',function(e){e.preventDefault();if(dpBtn===sm)dpClose();else dpOpen(sm,[d.querySelector('form')],'Choisir les dossiers du partenaire');});});
 function payform(f){const k=f.querySelector('select[name=kind]'),m=f.querySelector('select[name=mode]');if(!k||!m)return;const o=k.options[k.selectedIndex];const a=o.getAttribute('data-amt')||'';const u=o.getAttribute('data-amtu')||'';const c=o.getAttribute('data-cur')||'';const ag=m.value==='agent';const amt=f.querySelector('input[name=amount]');const cur=f.querySelector('select[name=cur]');if(amt){if(ag&&a)amt.value=a;if(!ag&&u)amt.value=u;amt.readOnly=ag&&!!a;amt.placeholder=ag?'Montant (AR)':'Montant';}if(cur){if(ag){cur.value='MGA';cur.disabled=true;}else{if(c){cur.value=c;cur.disabled=true;}else{cur.disabled=false;}}}const pn=f.querySelector('.pnum');if(pn)pn.style.display=ag?'':'none';const fl=f.querySelector('input[type=file]');if(fl)fl.required=!ag;}
@@ -332,7 +333,7 @@ function fbRebind(root){
   if(!root)return;
   root.querySelectorAll('.addbtn').forEach(function(b){
     if(b.dataset.fbb)return;b.dataset.fbb='1';
-    b.addEventListener('click',function(){const w=b.closest('.card')||b.closest('td');if(!w)return;if(dpBtn===b)dpClose();else dpOpen(b,w.querySelectorAll('.addzone:not([data-old])'),'Dossiers à fournir — ajouter les fichiers');});
+    b.addEventListener('click',function(){const w=b.closest('.card')||b.closest('td');if(!w)return;if(dpBtn===b)dpClose();else dpOpen(b,w.querySelectorAll('.addzone:not([data-old]):not(.payzone)'),'Dossiers à fournir — ajouter les fichiers');});
   });
   root.querySelectorAll('input[type=file]').forEach(function(inp){
     if(inp.previousElementSibling&&inp.previousElementSibling.classList.contains('filebtn'))return;
@@ -377,7 +378,7 @@ document.addEventListener('submit',function(e){
       const fm=doc.getElementById('fmsg');
       if(fm&&fm.textContent.trim())fbToast(fm.textContent.trim());
       fbRebind(nc);
-      if(wasOpen){const b=nc.querySelector('.addbtn');if(b)dpOpen(b,nc.querySelectorAll('.addzone'),dptitle||'Dossiers \u00e0 fournir \u2014 ajouter les fichiers');}
+      if(wasOpen){const b=nc.querySelector('.addbtn');if(b)dpOpen(b,nc.querySelectorAll('.addzone:not([data-old]):not(.payzone)'),dptitle||'Dossiers \u00e0 fournir \u2014 ajouter les fichiers');}
       nc.scrollIntoView({block:'nearest',behavior:'smooth'});
    })
    .catch(function(){location.hash=card.id;location.reload();});
