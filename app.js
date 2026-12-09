@@ -386,7 +386,7 @@ document.addEventListener('submit',function(e){
 })();
 
 /* ===== v78 : navigation entre les listes d'étapes (Précédent/Suivant + compteur) ===== */
-function stSections(card){return Array.prototype.filter.call(card.querySelectorAll('.stsec'),function(x){return x.dataset.step;});}
+function stSections(card){return Array.prototype.filter.call(card.querySelectorAll('.stsec'),function(x){return x.dataset.step;}).sort(function(a,b){return (parseInt(a.dataset.step,10)||0)-(parseInt(b.dataset.step,10)||0);});}
 function stShow(card,idx){const secs=stSections(card);secs.forEach(function(x,i){x.style.display=i===idx?'':'none';});const nav=card.querySelector('.stnav');const pos=nav&&nav.querySelector('.stpos');if(pos)pos.textContent=(idx+1)+' / '+secs.length;}
 document.addEventListener('click',function(e){
  const b=e.target.closest('.stnb');if(!b)return;
@@ -398,6 +398,14 @@ document.addEventListener('click',function(e){
  cur=Math.max(0,Math.min(secs.length-1,cur));
  stShow(card,cur);
  b.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.addEventListener('click',function(e){
+ const b=e.target.closest('.stjump');if(!b)return;
+ const card=b.closest('.card');if(!card)return;
+ const sec=card.querySelector('.secpay');if(!sec)return;
+ const secs=stSections(card);const idx=secs.indexOf(sec);
+ if(idx>=0)stShow(card,idx);
+ sec.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function stInit(){document.querySelectorAll('.stnav').forEach(function(nav){const card=nav.closest('.card');if(!card)return;const secs=stSections(card);if(secs.length<2){nav.style.display='none';return;}let cur=0;secs.forEach(function(x,i){if(x.style.display!=='none')cur=i;});const pos=nav.querySelector('.stpos');if(pos)pos.textContent=(cur+1)+' / '+secs.length;});}
 stInit();
