@@ -308,3 +308,12 @@ if (location.hash) {
   if (!e && h.indexOf('card') === 0) e = document.getElementById('row' + h.slice(4));
   if (e) setTimeout(() => e.scrollIntoView({ block: 'start' }), 60);
 }
+
+/* ===== v66 : après l'envoi d'un document, le panneau « Dossiers à fournir » se rouvre automatiquement ===== */
+if (window.DPOPEN) {
+  const card = document.getElementById('card' + window.DPOPEN);
+  if (card) {
+    const btn = card.querySelector('.addbtn');
+    if (btn) dpOpen(btn, card.querySelectorAll('.addzone'), 'Dossiers à fournir — ajouter les fichiers');
+  }
+}
